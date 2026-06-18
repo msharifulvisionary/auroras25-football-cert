@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURORAS '25 | Premium Certificate Generator</title>
+    <!-- Google Fonts including stylish fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Cinzel:wght@600;700;800&family=Great+Vibes&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600&family=Pinyon+Script&family=Dancing+Script:wght@600;700&family=Tangerine:wght@700&family=Alex+Brush&family=Cormorant+Garamond:wght@600;700&display=swap');
+
+        :root {
+            --bg-color: #0d1117; 
+            --panel-bg: #161b22; 
+            --text-color: #e6edf3;
+            --primary: #2f81f7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        .app-header {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(to right, #000000, #1a202c, #000000);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .app-header h1 { font-family: 'Cinzel', serif; font-size: 26px; color: #FFD700; }
+        .app-header p { font-size: 14px; color: #8b949e; margin-top: 5px; letter-spacing: 1px; }
+
+        /* --- Layout --- */
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 20px;
+            max-width: 1700px;
+            margin: 0 auto;
+        }
+
+        /* --- Sidebar Panel --- */
+        .form-section {
+            width: 440px;
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            padding: 22px;
+            border: 1px solid rgba(255,255,255,0.1);
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tabs { display: flex; background: #010409; padding: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+        .tab-btn {
+            flex: 1; padding: 10px 0; border: none; background: transparent; color: #8b949e;
+            font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: 0.3s;
+        }
+        .tab-btn.active { background: var(--panel-bg); color: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group.row { flex-direction: row; gap: 12px; }
+        .form-group.row > div { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+        
+        label { font-size: 12px; color: #c9d1d9; font-weight: 500; }
+        input, select {
+            width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+            background: #0d1117; color: #fff; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--primary); }
+        input[type="range"] { padding: 0; height: 5px; border: none; }
+        
+        .slider-wrap { display: flex; align-items: center; gap: 10px; }
+        .slider-wrap span { font-size: 12px; color: #8b949e; min-width: 35px; text-align: right; }
+
+        .btn-action {
+            padding: 13px; border: none; border-radius: 8px; color: white;
+            font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.2s; width: 100%;
+        }
+        .btn-download { background: linear-gradient(135deg, #2ea043, #238636); margin-top: 10px; }
+        .btn-reset { background: transparent; border: 1px solid rgba(255,255,255,0.2); margin-top: 5px; color: #ff7b72; padding: 10px;}
+        .btn-action:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .loading-text { display: none; }
+
+        /* --- Preview Section --- */
+        .preview-section {
+            flex: 1; display: flex; justify-content: center; align-items: flex-start; min-width: 300px;
+        }
+
+        #previewContainer {
+            width: 100%; max-width: 1056px; display: flex; justify-content: center;
+            border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+
+        .cert-wrapper {
+            width: 1056px; height: 746px; /* A4 Landscape strict dimensions */
+            flex-shrink: 0; transform-origin: top left; position: relative;
+            background: #fff; overflow: hidden;
+        }
+
+        /* --- Certificate Core Layout --- */
+        #certificate {
+            width: 100%; height: 100%; position: relative;
+            background-color: var(--cert-bg); color: var(--cert-text); transition: background 0.3s;
+        }
+
+        /* 8 Dynamic Themes */
+        #certificate[data-theme="royal-gold"] { --cert-bg: #FCFBF7; --cert-border: #0a0f2c; --cert-accent: #B8860B; --cert-text: #222; }
+        #certificate[data-theme="silver-elite"] { --cert-bg: #f4f6f9; --cert-border: #1b263b; --cert-accent: #696969; --cert-text: #1b263b; }
+        #certificate[data-theme="violet-glow"] { --cert-bg: #faf5ff; --cert-border: #2e004f; --cert-accent: #8A2BE2; --cert-text: #1a0033; }
+        #certificate[data-theme="emerald"] { --cert-bg: #f2fbf5; --cert-border: #003311; --cert-accent: #2e8b57; --cert-text: #002200; }
+        #certificate[data-theme="sapphire-blue"] { --cert-bg: #f0f4f8; --cert-border: #002147; --cert-accent: #1167b1; --cert-text: #001a33; }
+        #certificate[data-theme="ruby-red"] { --cert-bg: #fff5f5; --cert-border: #4a0404; --cert-accent: #c41e3a; --cert-text: #2a0000; }
+        #certificate[data-theme="obsidian-dark"] { --cert-bg: #1a1a1a; --cert-border: #d4af37; --cert-accent: #b59410; --cert-text: #f0f0f0; }
+        #certificate[data-theme="rose-gold"] { --cert-bg: #fffaf7; --cert-border: #522d35; --cert-accent: #b76e79; --cert-text: #361b21; }
+
+        /* --- Dynamic Watermark --- */
+        .cert-watermark {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-repeat: no-repeat; z-index: 1; pointer-events: none;
+        }
+
+        /* --- Strict Inner Bounds --- */
+        .cert-safe-zone {
+            position: absolute; top: 40px; left: 40px; right: 40px; bottom: 40px;
+            z-index: 5; display: flex; flex-direction: column;
+        }
+
+        /* --- Dynamic Border Styles --- */
+        .border-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 2;}
+        
+        #certificate[data-border="classic-double"] .border-layer::before {
+            content: ''; position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 6px solid var(--cert-border);
+        }
+        #certificate[data-border="classic-double"] .border-layer::after {
+            content: ''; position: absolute; top: 25px; left: 25px; right: 25px; bottom: 25px; border: 2px solid var(--cert-accent);
+        }
+        #certificate[data-border="elegant-corners"] .border-layer::before {
+            content: ''; position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px; border: 1px solid var(--cert-border);
+        }
+        #certificate[data-border="elegant-corners"] .border-layer::after {
+            content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            background: 
+                linear-gradient(var(--cert-accent), var(--cert-accent)) top left, linear-gradient(var(--cert-accent), var(--cert-accent)) top left,
+                linear-gradient(var(--cert-accent), var(--cert-accent)) top right, linear-gradient(var(--cert-accent), var(--cert-accent)) top right,
+                linear-gradient(var(--cert-accent), var(--cert-accent)) bottom left, linear-gradient(var(--cert-accent), var(--cert-accent)) bottom left,
+                linear-gradient(var(--cert-accent), var(--cert-accent)) bottom right, linear-gradient(var(--cert-accent), var(--cert-accent)) bottom right;
+            background-size: 3px 45px, 45px 3px; background-repeat: no-repeat;
+        }
+        #certificate[data-border="minimalist-line"] .border-layer::before {
+            content: ''; position: absolute; top: 30px; left: 30px; right: 30px; bottom: 30px;
+            border: 2px dashed var(--cert-accent); outline: 1px solid var(--cert-border); outline-offset: 8px;
+        }
+        #certificate[data-border="vintage-ridge"] .border-layer::before {
+            content: ''; position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px;
+            border: 12px groove var(--cert-accent);
+        }
+        #certificate[data-border="ornate-frame"] .border-layer::before {
+            content: ''; position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 3px solid var(--cert-border); outline: 1px solid var(--cert-accent); outline-offset: -8px;
+            box-shadow: inset 0 0 0 12px var(--cert-bg), inset 0 0 0 14px var(--cert-border);
+        }
+        #certificate[data-border="art-deco"] .border-layer::before {
+            content: ''; position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px;
+            border-top: 5px solid var(--cert-border); border-bottom: 5px solid var(--cert-border);
+            border-left: 2px solid var(--cert-accent); border-right: 2px solid var(--cert-accent);
+        }
+        #certificate[data-border="art-deco"] .border-layer::after {
+            content: ''; position: absolute; top: 30px; left: 30px; right: 30px; bottom: 30px;
+            border: 1px solid var(--cert-border);
+        }
+
+        /* --- Text Contents --- */
+        .cert-header { text-align: center; margin-bottom: 5px; }
+        .cert-header h1 { font-family: 'Cinzel', serif; font-size: 28px; color: var(--cert-border); letter-spacing: 1px; }
+        .cert-header h2 { font-family: 'Poppins', sans-serif; font-size: 14px; color: var(--cert-accent); letter-spacing: 3px; font-weight: 600; text-transform: uppercase; margin-top: 2px;}
+        
+        /* Reduced margin here to remove extra gap */
+        .cert-title-block { text-align: center; margin: 12px 0 5px 0; }
+        .cert-title-block .title { font-family: 'Cinzel', serif; font-size: 40px; color: var(--cert-border); text-transform: uppercase; font-weight: 800; letter-spacing: 3px; }
+        .cert-title-block .subtitle { font-family: 'Merriweather', serif; font-size: 17px; color: var(--cert-accent); font-style: italic; margin-top: 3px; }
+
+        .cert-body { 
+            text-align: center; 
+            flex-grow: 1; /* Takes available space dynamically */
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            padding: 0 40px; 
+        }
+        .cert-body .intro { font-family: 'Pinyon Script', cursive; font-size: 32px; color: #555; margin-bottom: 5px; }
+        
+        .dynamic-font { font-size: 54px; color: var(--cert-border); padding: 0 60px; margin: 0 auto; border-bottom: 2px solid var(--cert-accent); display: inline-block; line-height: 1.2; min-width: 60%; }
+        
+        .cert-body .desc { font-family: 'Merriweather', serif; font-size: 18px; line-height: 1.7; color: var(--cert-text); margin-top: 15px; }
+        .cert-body strong { color: var(--cert-border); font-weight: 700; }
+
+        /* Highlighted Awards */
+        .award-highlight {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--cert-border);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--cert-accent);
+            padding: 0 4px;
+            margin: 0 4px;
+        }
+
+        /* --- Footer (No absolute positioning = No overlapping!) --- */
+        .cert-footer {
+            width: 100%;
+            display: flex; justify-content: space-between; align-items: flex-end; 
+            padding: 0 20px;
+            margin-top: auto; /* Pushes footer to the bottom naturally */
+        }
+
+        .footer-col { width: 250px; padding-bottom: 15px; }
+        .footer-col.left { text-align: left; }
+        .footer-col.right { text-align: right; }
+        
+        .footer-line { width: 100%; height: 1px; background-color: var(--cert-border); margin-bottom: 8px; }
+        .footer-text-main { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 600; color: var(--cert-border); }
+        .footer-text-sub { font-family: 'Poppins', sans-serif; font-size: 13px; color: var(--cert-accent); }
+
+        /* --- Premium Circular Seal Design --- */
+        .seal-badge {
+            width: 120px; height: 120px; border-radius: 50%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: var(--cert-bg);
+            border: 2px solid var(--cert-border);
+            box-shadow: 
+                inset 0 0 0 3px var(--cert-bg), 
+                inset 0 0 0 5px var(--cert-accent), 
+                inset 0 0 0 6px var(--cert-border),
+                0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+        /* Inner dotted ring */
+        .seal-badge::before {
+            content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px dashed var(--cert-accent); border-radius: 50%; pointer-events: none;
+        }
+        
+        /* Central Star */
+        .seal-badge .main-icon { 
+            font-size: 40px; color: var(--cert-border); 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -45%);
+            z-index: 2;
+        }
+
+        /* Circular Text SVG */
+        .seal-circular-text {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3;
+        }
+
+        /* --- Responsive View --- */
+        @media (max-width: 1200px) { .form-section { width: 100%; } .main-container { flex-direction: column; } }
+    </style>
+    <!-- html2canvas for HD PNG Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+    <header class="app-header">
+        <h1>Government Azizul Haque College, Bogura</h1>
+        <p>AURORAS '25 | Friendly Football Match Certificate Generator</p>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- --- Control Panel --- -->
+        <section class="form-section">
+            
+            <div class="tabs" id="tabsContainer">
+                <button class="tab-btn active" data-tab="champions">🏆 Champions</button>
+                <button class="tab-btn" data-tab="runners">🥈 Runners-Up</button>
+                <button class="tab-btn" data-tab="motm">⭐ MotM</button>
+            </div>
+
+            <!-- Basic Info -->
+            <div>
+                <div class="panel-title">Match Details</div>
+                <div class="form-group" id="teamNameGroup">
+                    <label id="teamLabel">Winning Team Name</label>
+                    <input type="text" id="teamName" placeholder="e.g. Argentina">
+                </div>
+                <div class="form-group" id="playerNameGroup" style="display: none; margin-top: 12px;">
+                    <label>Player Name (Man of the Match)</label>
+                    <input type="text" id="playerName" placeholder="e.g. Lionel Messi">
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Match Date</label>
+                    <input type="date" id="matchDate">
+                </div>
+            </div>
+
+            <!-- Design Settings -->
+            <div>
+                <div class="panel-title">Design & Fonts</div>
+                <div class="form-group row">
+                    <div>
+                        <label>Color Theme</label>
+                        <select id="themeSelect">
+                            <option value="royal-gold">Royal Gold</option>
+                            <option value="silver-elite">Silver Elite</option>
+                            <option value="violet-glow">Violet Glow</option>
+                            <option value="emerald">Emerald Glory</option>
+                            <option value="sapphire-blue">Sapphire Blue</option>
+                            <option value="ruby-red">Ruby Red</option>
+                            <option value="obsidian-dark">Obsidian Dark</option>
+                            <option value="rose-gold">Rose Gold</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Border Style</label>
+                        <select id="borderSelect">
+                            <option value="classic-double">Classic Double</option>
+                            <option value="elegant-corners">Elegant Corners</option>
+                            <option value="minimalist-line">Minimalist Line</option>
+                            <option value="vintage-ridge">Vintage Ridge</option>
+                            <option value="ornate-frame">Ornate Frame</option>
+                            <option value="art-deco">Art Deco</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Text Font (Name)</label>
+                    <select id="fontSelect">
+                        <option value="'Playfair Display', serif">Playfair Display (English)</option>
+                        <option value="'Anek Bangla', sans-serif">Anek Bangla (বাংলা)</option>
+                        <option value="'Cinzel', serif">Cinzel (Classic)</option>
+                        <option value="'Cormorant Garamond', serif">Cormorant Garamond (Royal)</option>
+                        <option value="'Great Vibes', cursive">Great Vibes (Cursive)</option>
+                        <option value="'Dancing Script', cursive">Dancing Script (Stylish)</option>
+                        <option value="'Tangerine', cursive">Tangerine (Elegant)</option>
+                        <option value="'Alex Brush', cursive">Alex Brush (Calligraphy)</option>
+                        <option value="'Oswald', sans-serif">Oswald (Bold)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Advanced Watermark -->
+            <div>
+                <div class="panel-title">Watermark Logo</div>
+                <div class="form-group row">
+                    <div>
+                        <label>Image URL</label>
+                        <input type="text" id="wmUrl" placeholder="https://link-to-logo.png">
+                    </div>
+                    <div>
+                        <label>Or Upload</label>
+                        <input type="file" id="wmUpload" accept="image/*" style="padding: 6px;">
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Size</label>
+                    <div class="slider-wrap"><input type="range" id="wmSize" min="10" max="150" value="40"> <span id="wmSizeVal">40%</span></div>
+                </div>
+                <div class="form-group row" style="margin-top: 8px;">
+                    <div>
+                        <label>Position X</label>
+                        <div class="slider-wrap"><input type="range" id="wmX" min="0" max="100" value="50"> <span id="wmXVal">50%</span></div>
+                    </div>
+                    <div>
+                        <label>Position Y</label>
+                        <div class="slider-wrap"><input type="range" id="wmY" min="0" max="100" value="50"> <span id="wmYVal">50%</span></div>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 8px;">
+                    <label>Opacity</label>
+                    <div class="slider-wrap"><input type="range" id="wmOpacity" min="0" max="100" value="8"> <span id="wmOpacityVal">8%</span></div>
+                </div>
+            </div>
+
+            <button class="btn-action btn-download" onclick="downloadHD()" id="downloadBtn">
+                <span class="btn-text">📥 Download HD Certificate</span>
+                <span class="loading-text">Generating HD Image... Please wait</span>
+            </button>
+            <button class="btn-action btn-reset" onclick="resetSettings()">↺ Reset to Default Settings</button>
+        </section>
+
+        <!-- --- Certificate Preview --- -->
+        <section class="preview-section" id="previewSection">
+            <div id="previewContainer">
+                <div class="cert-wrapper" id="certWrapper">
+                    
+                    <div id="certificate" data-theme="royal-gold" data-border="classic-double">
+                        <div class="border-layer"></div>
+                        <div class="cert-watermark" id="certWatermark"></div>
+
+                        <div class="cert-safe-zone">
+                            
+                            <div class="cert-header">
+                                <h1>Government Azizul Haque College, Bogura</h1>
+                                <h2>Department of Physics | AURORAS '25</h2>
+                            </div>
+
+                            <div class="cert-title-block">
+                                <div class="title">Certificate of Achievement</div>
+                                <div class="subtitle" id="certAwardSubtitle">Champions - Friendly Football Match</div>
+                            </div>
+
+                            <div class="cert-body">
+                                <div class="intro">This is to certify that</div>
+                                <div class="dynamic-font" id="certNameDisplay" style="font-family: 'Playfair Display', serif;">[Name]</div>
+                                <div class="desc" id="certBodyText">
+                                    <!-- Dynamic text -->
+                                </div>
+                            </div>
+
+                            <!-- Flex footer pushed to bottom, prevents overlap -->
+                            <div class="cert-footer">
+                                <div class="footer-col left">
+                                    <div class="footer-line"></div>
+                                    <div class="footer-text-main">Date: <span id="displayDate">19 Jun 2026</span></div>
+                                    <div class="footer-text-sub">Friendly Football Match 2026</div>
+                                </div>
+                                
+                                <!-- Premium Circular Seal using SVG TextPath -->
+                                <div class="seal-badge">
+                                    <svg viewBox="0 0 120 120" class="seal-circular-text">
+                                        <defs>
+                                            <path id="topArc" d="M 20 60 A 40 40 0 0 1 100 60" />
+                                            <path id="bottomArc" d="M 20 60 A 40 40 0 0 0 100 60" />
+                                        </defs>
+                                        <text font-family="Cinzel, serif" font-weight="800" font-size="16" fill="var(--cert-border)" letter-spacing="2.5">
+                                            <textPath href="#topArc" startOffset="50%" text-anchor="middle">AURORAS</textPath>
+                                        </text>
+                                        <text font-family="Cinzel, serif" font-weight="800" font-size="16" fill="var(--cert-accent)" letter-spacing="2">
+                                            <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">'25</textPath>
+                                        </text>
+                                    </svg>
+                                    <div class="main-icon">★</div>
+                                </div>
+
+                                <div class="footer-col right">
+                                    <div class="footer-line"></div>
+                                    <div class="footer-text-main">Organized By</div>
+                                    <div class="footer-text-sub">Batch AURORAS '25</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- State Management ---
+        const defaultState = {
+            tab: 'champions', team: 'Argentina', player: '', date: '2026-06-19',
+            theme: 'royal-gold', border: 'classic-double', font: "'Playfair Display', serif",
+            wmUrl: '', wmBase64: '', wmSize: 40, wmX: 50, wmY: 50, wmOpacity: 8
+        };
+        let state = { ...defaultState };
+
+        // --- DOM Elements ---
+        const els = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            team: document.getElementById('teamName'),
+            player: document.getElementById('playerName'),
+            date: document.getElementById('matchDate'),
+            theme: document.getElementById('themeSelect'),
+            border: document.getElementById('borderSelect'),
+            font: document.getElementById('fontSelect'),
+            wmUrl: document.getElementById('wmUrl'),
+            wmUpload: document.getElementById('wmUpload'),
+            wmSize: document.getElementById('wmSize'),
+            wmX: document.getElementById('wmX'),
+            wmY: document.getElementById('wmY'),
+            wmOpacity: document.getElementById('wmOpacity'),
+            
+            cert: document.getElementById('certificate'),
+            wmDisplay: document.getElementById('certWatermark'),
+            nameDisplay: document.getElementById('certNameDisplay'),
+            bodyText: document.getElementById('certBodyText'),
+            subtitleText: document.getElementById('certAwardSubtitle'),
+            dateDisplay: document.getElementById('displayDate')
+        };
+
+        // --- Local Storage Logic ---
+        function loadSettings() {
+            try {
+                const saved = localStorage.getItem('auroraCertSettingsPro');
+                if(saved) {
+                    state = { ...defaultState, ...JSON.parse(saved) };
+                }
+            } catch(e) { console.error("Could not load settings."); }
+            
+            els.team.value = state.team; els.player.value = state.player; els.date.value = state.date;
+            els.theme.value = state.theme; els.border.value = state.border; els.font.value = state.font;
+            els.wmUrl.value = state.wmUrl; els.wmSize.value = state.wmSize; 
+            els.wmX.value = state.wmX; els.wmY.value = state.wmY; els.wmOpacity.value = state.wmOpacity;
+            
+            setTabActive(state.tab);
+            updatePreview();
+        }
+
+        function saveSettings() {
+            try { localStorage.setItem('auroraCertSettingsPro', JSON.stringify(state)); } 
+            catch(e) {}
+        }
+
+        function resetSettings() {
+            if(confirm("Are you sure you want to reset all designs and info to default?")) {
+                localStorage.removeItem('auroraCertSettingsPro');
+                state = { ...defaultState };
+                loadSettings();
+            }
+        }
+
+        // --- UI Interactions ---
+        function setTabActive(tabId) {
+            els.tabs.forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            state.tab = tabId;
+            
+            document.getElementById('playerNameGroup').style.display = tabId === 'motm' ? 'flex' : 'none';
+            document.getElementById('teamLabel').innerText = tabId === 'motm' ? "Player's Team" : (tabId === 'champions' ? "Winning Team Name" : "Runner-Up Team Name");
+        }
+
+        els.tabs.forEach(btn => btn.addEventListener('click', (e) => {
+            setTabActive(e.target.getAttribute('data-tab'));
+            triggerUpdate();
+        }));
+
+        ['team', 'player', 'date', 'theme', 'border', 'font', 'wmUrl', 'wmSize', 'wmX', 'wmY', 'wmOpacity'].forEach(key => {
+            els[key].addEventListener('input', (e) => {
+                state[key] = e.target.value;
+                triggerUpdate();
+            });
+        });
+
+        els.wmUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    state.wmBase64 = event.target.result;
+                    state.wmUrl = ''; 
+                    els.wmUrl.value = '';
+                    triggerUpdate();
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function triggerUpdate() {
+            updatePreview();
+            saveSettings();
+        }
+
+        // --- Core Render Logic ---
+        function updatePreview() {
+            els.cert.setAttribute('data-theme', state.theme);
+            els.cert.setAttribute('data-border', state.border);
+
+            let bgImage = 'none';
+            if(state.wmUrl) bgImage = `url("${state.wmUrl}")`;
+            else if(state.wmBase64) bgImage = `url("${state.wmBase64}")`;
+            
+            els.wmDisplay.style.backgroundImage = bgImage;
+            els.wmDisplay.style.backgroundSize = `${state.wmSize}%`;
+            els.wmDisplay.style.backgroundPosition = `${state.wmX}% ${state.wmY}%`;
+            els.wmDisplay.style.opacity = state.wmOpacity / 100;
+            
+            document.getElementById('wmSizeVal').innerText = state.wmSize + '%';
+            document.getElementById('wmXVal').innerText = state.wmX + '%';
+            document.getElementById('wmYVal').innerText = state.wmY + '%';
+            document.getElementById('wmOpacityVal').innerText = state.wmOpacity + '%';
+
+            const tName = state.team.trim() || '[Team Name]';
+            const pName = state.player.trim() || '[Player Name]';
+            
+            els.nameDisplay.style.fontFamily = state.font;
+            
+            if(state.font.includes('Tangerine') || state.font.includes('Dancing') || state.font.includes('Great Vibes') || state.font.includes('Alex')) {
+                els.nameDisplay.style.fontSize = '72px';
+            } else {
+                els.nameDisplay.style.fontSize = '54px';
+            }
+
+            // Text changes with Highlight Spans
+            if(state.tab === 'champions') {
+                els.subtitleText.innerText = "Champions - Friendly Football Match";
+                els.nameDisplay.innerText = tName;
+                els.bodyText.innerHTML = `has demonstrated outstanding sportsmanship and teamwork, securing the prestigious title of <br><span class="award-highlight">Champions</span><br> in the highly anticipated Friendly Football Match between Argentina and Brazil.`;
+            } else if(state.tab === 'runners') {
+                els.subtitleText.innerText = "Runners-Up - Friendly Football Match";
+                els.nameDisplay.innerText = tName;
+                els.bodyText.innerHTML = `has shown incredible competitive spirit and skill, securing the position of <br><span class="award-highlight">Runners-Up</span><br> in the Friendly Football Match between Argentina and Brazil.`;
+            } else {
+                els.subtitleText.innerText = "Man of the Match - Outstanding Performance";
+                els.nameDisplay.innerText = pName;
+                els.bodyText.innerHTML = `representing <strong>${tName}</strong>, is hereby honored with the <br><span class="award-highlight">Man of the Match</span><br> award for displaying exceptional individual skill and athletic excellence on the field.`;
+            }
+
+            if(state.date) {
+                const d = new Date(state.date);
+                els.dateDisplay.innerText = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            } else els.dateDisplay.innerText = '[DATE]';
+        }
+
+        // --- Responsive Mobile Scaling ---
+        function resizeCert() {
+            const container = document.getElementById('previewContainer');
+            const wrapper = document.getElementById('certWrapper');
+            const cw = container.clientWidth;
+            if (cw < 1056) {
+                const scale = cw / 1056;
+                wrapper.style.transform = `scale(${scale})`;
+                container.style.height = `${746 * scale}px`;
+            } else {
+                wrapper.style.transform = `scale(1)`;
+                container.style.height = `746px`;
+            }
+        }
+        window.addEventListener('resize', resizeCert);
+
+        // --- HD Download ---
+        function downloadHD() {
+            const btn = document.getElementById('downloadBtn');
+            btn.querySelector('.btn-text').style.display = 'none';
+            btn.querySelector('.loading-text').style.display = 'block';
+            btn.style.pointerEvents = 'none';
+
+            const wrapper = document.getElementById('certWrapper');
+            const ogTransform = wrapper.style.transform;
+            wrapper.style.transform = 'none';
+
+            setTimeout(() => {
+                html2canvas(els.cert, {
+                    scale: 4, 
+                    useCORS: true,
+                    backgroundColor: null,
+                    logging: false
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    let fName = state.tab === 'motm' ? state.player : state.team;
+                    if(!fName.trim()) fName = "Template";
+                    
+                    link.download = `AURORAS_Cert_${state.tab}_${fName.replace(/\s+/g, '_')}.png`;
+                    link.href = canvas.toDataURL('image/png', 1.0);
+                    link.click();
+                    
+                    wrapper.style.transform = ogTransform;
+                    btn.querySelector('.btn-text').style.display = 'flex';
+                    btn.querySelector('.loading-text').style.display = 'none';
+                    btn.style.pointerEvents = 'auto';
+                }).catch(e => {
+                    console.error("Render failed", e);
+                    wrapper.style.transform = ogTransform;
+                    btn.querySelector('.btn-text').style.display = 'flex';
+                    btn.querySelector('.loading-text').style.display = 'none';
+                    btn.style.pointerEvents = 'auto';
+                    alert("Image generation failed.");
+                });
+            }, 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            setTimeout(resizeCert, 100);
+        });
+
+    </script>
+</body>
+</html>
